@@ -2,7 +2,7 @@
 
 This project simulates a real data engineering pipeline — data comes in from three different sources, gets processed through a layered warehouse, and ends up ready for analysis. The whole thing runs locally inside Docker so you can spin it up without installing anything manually.
 
-The stack includes Kafka for streaming, Spark for processing, HDFS as a data lake, PostgreSQL as the warehouse, and Airflow to orchestrate the daily pipeline. I followed the Medallion Architecture (Bronze → Silver → Gold) to keep each layer's responsibility clear.
+The stack includes Kafka/spark streaming for streaming, Spark for processing, HDFS as a data lake, PostgreSQL as the warehouse, and Airflow to orchestrate the daily pipeline. I followed the Medallion Architecture (Bronze → Silver → Gold) to keep each layer's responsibility clear.
 
 ---
 
@@ -14,7 +14,7 @@ The data flows like this:
 
 - **Sources** — Kafka (streaming sales), a CRM API (JSON), and ERP flat files (CSV)
 - **Ingestion** — Spark reads all three sources and writes raw data into HDFS
-- **Warehouse** — Airflow runs a daily DAG that transforms data across three PostgreSQL schemas: Bronze (raw), Silver (cleaned), Gold (aggregated)
+- **Warehouse** — Airflow runs a daily DAG to load/Writes data to/from hadoop, Then transforms data across three PostgreSQL schemas: Bronze (raw), Silver (cleaned), Gold (aggregated)
 - **Analytics** — SQL queries on the Gold layer for customer, product, and sales insights
 
 ---
@@ -53,7 +53,7 @@ Big Data Project/
 ├── scripts/
 │   ├── producer_sales.ipynb                # Publishes sales data to Kafka
 │   ├── load data into hadoop.ipynb         # Spark → HDFS
-│   └── load data from hdfs to postgres.ipynb
+│   └── load data from hdfs to postgres.ipynb #load data from hdfs and connects to postgres
 ├── shared/                                 # Shared volume between containers
 ├── jars/                                   # PostgreSQL JDBC driver
 └── images/
@@ -181,8 +181,4 @@ If you want to wipe all data and start clean:
 docker compose -f bigdata.yaml down -v
 ```
 
----
 
-## License
-
-Free to use for learning and portfolio purposes.
